@@ -16,6 +16,7 @@
   var TRUSTPILOT = {
     businessUnitId: '',
     profileUrl: 'https://uk.trustpilot.com/review/komtekworld.com',
+    reviewCount: 16,   // typed in by hand — update when it changes (the TrustBox shows it live)
     topbarTemplate: '5419b732fbfb950b10de65e5',   // Micro Star
     homeTemplate:   '53aa8807dec7e10d38f59f36'    // Mini
   };
@@ -86,7 +87,12 @@
     var a = link(TRUSTPILOT.profileUrl, 'rv-top-item');
     a.innerHTML = TP_ICON;
     a.appendChild(el('span', 'rv-top-label', 'Trustpilot'));
-    a.setAttribute('aria-label', 'Read our reviews on Trustpilot');
+    if (TRUSTPILOT.reviewCount) {
+      a.appendChild(el('span', 'rv-top-label', '(' + TRUSTPILOT.reviewCount + ')'));
+      a.setAttribute('aria-label', 'Read our ' + TRUSTPILOT.reviewCount + ' reviews on Trustpilot');
+    } else {
+      a.setAttribute('aria-label', 'Read our reviews on Trustpilot');
+    }
     return a;
   }
 
@@ -176,6 +182,18 @@
       var tpCard = el('div', 'rv-summary-card rv-summary-tp');
       tpCard.appendChild(trustBox(TRUSTPILOT.homeTemplate, 'light', '150px', '100%'));
       summary.appendChild(tpCard);
+      shown = true;
+    } else if (TRUSTPILOT.profileUrl && TRUSTPILOT.reviewCount) {
+      var tpCardLink = link(TRUSTPILOT.profileUrl, 'rv-summary-card rv-summary-tp-card');
+      var tpTop = el('div', 'rv-summary-top'); tpTop.innerHTML = TP_ICON;
+      tpTop.appendChild(el('span', '', 'Trustpilot Reviews'));
+      tpCardLink.appendChild(tpTop);
+      var tpScore = el('div', 'rv-summary-score');
+      tpScore.appendChild(el('strong', '', String(TRUSTPILOT.reviewCount)));
+      tpScore.appendChild(el('span', 'rv-summary-unit', 'reviews'));
+      tpCardLink.appendChild(tpScore);
+      tpCardLink.appendChild(el('span', 'rv-summary-count rv-summary-go', 'Read them on Trustpilot →'));
+      summary.appendChild(tpCardLink);
       shown = true;
     } else if (TRUSTPILOT.profileUrl) {
       var tpLink = link(TRUSTPILOT.profileUrl, 'rv-summary-card rv-summary-tp-link');
