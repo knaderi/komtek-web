@@ -12,13 +12,17 @@
   /* ---- Trustpilot settings ----
    * Trustpilot Business → Integrations → TrustBox library. Pick a free
    * widget and copy data-businessunit-id and data-template-id from its code.
-   * Leave businessUnitId empty to show a plain "Trustpilot" link instead.  */
+   * TrustBoxes only render on the website registered in Trustpilot.
+   * useRatingWidgets: true swaps the hand-typed count for live Micro/Mini
+   * widgets (needs komtek.co.uk on the account and those templates).  */
   var TRUSTPILOT = {
-    businessUnitId: '',
+    businessUnitId: '6317cb524c2f139b92fbb98c',
     profileUrl: 'https://uk.trustpilot.com/review/komtekworld.com',
-    reviewCount: 16,   // typed in by hand — update when it changes (the TrustBox shows it live)
-    topbarTemplate: '5419b732fbfb950b10de65e5',   // Micro Star
-    homeTemplate:   '53aa8807dec7e10d38f59f36'    // Mini
+    reviewCount: 16,   // typed in by hand — update when it changes
+    useRatingWidgets: false,
+    topbarTemplate:    '5419b732fbfb950b10de65e5',   // Micro Star
+    homeTemplate:      '53aa8807dec7e10d38f59f36',   // Mini
+    collectorTemplate: '56278e9abfbbba0bdcd568bc'    // Review Collector (free)
   };
 
   var ENDPOINT = '/reviews.php';
@@ -78,7 +82,7 @@
     return box;
   }
   function trustpilotTopbar() {
-    if (TRUSTPILOT.businessUnitId) {
+    if (TRUSTPILOT.useRatingWidgets && TRUSTPILOT.businessUnitId) {
       var w = el('span', 'rv-top-item rv-top-tp');
       w.appendChild(trustBox(TRUSTPILOT.topbarTemplate, 'dark', '20px', '100%'));
       return w;
@@ -178,7 +182,7 @@
       shown = true;
     }
 
-    if (TRUSTPILOT.businessUnitId) {
+    if (TRUSTPILOT.useRatingWidgets && TRUSTPILOT.businessUnitId) {
       var tpCard = el('div', 'rv-summary-card rv-summary-tp');
       tpCard.appendChild(trustBox(TRUSTPILOT.homeTemplate, 'light', '150px', '100%'));
       summary.appendChild(tpCard);
@@ -200,6 +204,14 @@
       tpLink.innerHTML = TP_ICON;
       tpLink.appendChild(el('span', '', 'Read our reviews on Trustpilot'));
       summary.appendChild(tpLink);
+      shown = true;
+    }
+
+    // "Review us on Trustpilot" button (free Review Collector TrustBox)
+    if (TRUSTPILOT.businessUnitId && TRUSTPILOT.collectorTemplate) {
+      var collector = el('div', 'rv-tp-collector');
+      collector.appendChild(trustBox(TRUSTPILOT.collectorTemplate, 'light', '52px', '100%'));
+      section.querySelector('.container').appendChild(collector);
       shown = true;
     }
 
