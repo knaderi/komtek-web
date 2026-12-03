@@ -150,11 +150,16 @@ p:last-child{margin-bottom:0}
 .rv-summary-unit{font-size:1rem;font-weight:600;color:var(--muted)}
 .rv-summary-go{color:#00875a;font-weight:600}
 .rv-tp-collector{max-width:420px;margin:2rem auto 0;min-height:52px}
-.rv-card-cta{justify-content:center;background:var(--primary-light);border-color:var(--primary-light)}
-.rv-cta-text{color:var(--text);font-size:.95rem;margin:0}
-.rv-cta-btns{display:flex;flex-wrap:wrap;gap:.6rem}
-.rv-cta-btns .btn{padding:.65rem 1.1rem;font-size:.875rem}
-.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+.rv-carousel{position:relative;padding:0 3rem}
+.rv-viewport{overflow:hidden;padding:.5rem 0 1rem}
+.rv-grid{--per:3;display:flex;gap:1.5rem;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.rv-grid>.rv-card{flex:0 0 calc((100% - (var(--per) - 1) * 1.5rem) / var(--per));min-width:0}
+.rv-prev{left:0}
+.rv-next{right:0}
+.rv-next svg{transform:rotate(180deg)}
+@media(max-width:1024px){.rv-grid{--per:2}}
+@media(max-width:640px){.rv-grid{--per:1}.rv-carousel{padding:0 2.25rem}}
+@media(prefers-reduced-motion:reduce){.rv-grid{transition:none}}
 .rv-card{display:flex;flex-direction:column;gap:.75rem;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.5rem}
 .rv-card-head{display:flex;align-items:center;gap:.75rem}
 .rv-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0}

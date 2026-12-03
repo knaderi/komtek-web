@@ -152,6 +152,52 @@
     return card;
   }
 
+  /* ---- Review carousel: one row, auto-advances one card at a time ----
+   * Cards per view come from the CSS variable --per (3 / 2 / 1).          */
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15,18 9,12 15,6"/></svg>';
+  function carousel(track) {
+    var cards = track.children;
+    if (!cards.length) return;
+    var wrap = el('div', 'rv-carousel');
+    var view = el('div', 'rv-viewport');
+    track.parentNode.insertBefore(wrap, track);
+    view.appendChild(track);
+    var prev = el('button', 'carousel-btn rv-prev'); prev.innerHTML = ARROW;
+    var next = el('button', 'carousel-btn rv-next'); next.innerHTML = ARROW;
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Previous review');
+    next.setAttribute('aria-label', 'Next review');
+    wrap.appendChild(prev); wrap.appendChild(view); wrap.appendChild(next);
+    wrap.setAttribute('aria-roledescription', 'carousel');
+
+    var index = 0, timer = null;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function perView() { return parseInt(getComputedStyle(track).getPropertyValue('--per'), 10) || 1; }
+    function maxIndex() { return Math.max(0, cards.length - perView()); }
+    function go(i) {
+      var max = maxIndex();
+      index = i > max ? 0 : (i < 0 ? max : i);
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      track.style.transform = 'translateX(-' + index * (cards[0].offsetWidth + gap) + 'px)';
+      prev.style.display = next.style.display = max === 0 ? 'none' : '';
+    }
+    function stop() { clearInterval(timer); timer = null; }
+    function start() { if (!still && !timer && maxIndex() > 0) timer = setInterval(function () { go(index + 1); }, 5000); }
+
+    prev.addEventListener('click', function () { stop(); go(index - 1); start(); });
+    next.addEventListener('click', function () { stop(); go(index + 1); start(); });
+    wrap.addEventListener('mouseenter', stop);
+    wrap.addEventListener('mouseleave', start);
+    wrap.addEventListener('focusin', stop);
+    wrap.addEventListener('focusout', start);
+    window.addEventListener('resize', function () {
+      track.style.transition = 'none'; go(index);
+      requestAnimationFrame(function () { track.style.transition = ''; });
+    }, { passive: true });
+    go(0);
+    start();
+  }
+
   function renderHome(g) {
     var section = document.getElementById('reviews');
     if (!section) return;
@@ -174,30 +220,13 @@
 
       (g.reviews || []).forEach(function (r) { grid.appendChild(reviewCard(r)); });
 
+      carousel(grid);
+
       var read = link(safeUrl(g.url) || '#', 'btn btn-outline');
       read.textContent = 'Read all ' + g.count + ' reviews';
       var write = link(safeUrl(g.reviewUrl) || '#', 'btn btn-primary');
       write.textContent = 'Leave us a review';
-
-      // Google's API gives at most 5 reviews: a call-to-action card fills the
-      // 6th slot so the grid is complete at 3, 2 or 1 columns.
-      if ((g.reviews || []).length) {
-        var cta = el('article', 'rv-card rv-card-cta');
-        var ctaTop = el('div', 'rv-summary-top'); ctaTop.innerHTML = G_ICON;
-        ctaTop.appendChild(el('span', '', 'Google Reviews'));
-        cta.appendChild(ctaTop);
-        var ctaScore = el('div', 'rv-summary-score');
-        ctaScore.appendChild(el('strong', '', g.rating.toFixed(1)));
-        ctaScore.appendChild(stars(g.rating, 'rv-stars-lg'));
-        cta.appendChild(ctaScore);
-        cta.appendChild(el('p', 'rv-cta-text', 'Rated ' + g.rating.toFixed(1) + ' from ' + g.count + ' Google reviews. Worked with us? We’d love to hear from you.'));
-        var ctaBtns = el('div', 'rv-cta-btns');
-        ctaBtns.appendChild(write); ctaBtns.appendChild(read);
-        cta.appendChild(ctaBtns);
-        grid.appendChild(cta);
-      } else {
-        actions.appendChild(read); actions.appendChild(write);
-      }
+      actions.appendChild(read); actions.appendChild(write);
       shown = true;
     }
 
