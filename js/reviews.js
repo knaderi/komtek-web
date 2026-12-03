@@ -15,7 +15,7 @@
    * Leave businessUnitId empty to show a plain "Trustpilot" link instead.  */
   var TRUSTPILOT = {
     businessUnitId: '',
-    profileUrl: 'https://uk.trustpilot.com/review/komtek.co.uk',
+    profileUrl: 'https://uk.trustpilot.com/review/komtekworld.com',
     topbarTemplate: '5419b732fbfb950b10de65e5',   // Micro Star
     homeTemplate:   '53aa8807dec7e10d38f59f36'    // Mini
   };
