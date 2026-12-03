@@ -175,10 +175,29 @@
       (g.reviews || []).forEach(function (r) { grid.appendChild(reviewCard(r)); });
 
       var read = link(safeUrl(g.url) || '#', 'btn btn-outline');
-      read.textContent = 'See all Google reviews';
+      read.textContent = 'Read all ' + g.count + ' reviews';
       var write = link(safeUrl(g.reviewUrl) || '#', 'btn btn-primary');
       write.textContent = 'Leave us a review';
-      actions.appendChild(read); actions.appendChild(write);
+
+      // Google's API gives at most 5 reviews: a call-to-action card fills the
+      // 6th slot so the grid is complete at 3, 2 or 1 columns.
+      if ((g.reviews || []).length) {
+        var cta = el('article', 'rv-card rv-card-cta');
+        var ctaTop = el('div', 'rv-summary-top'); ctaTop.innerHTML = G_ICON;
+        ctaTop.appendChild(el('span', '', 'Google Reviews'));
+        cta.appendChild(ctaTop);
+        var ctaScore = el('div', 'rv-summary-score');
+        ctaScore.appendChild(el('strong', '', g.rating.toFixed(1)));
+        ctaScore.appendChild(stars(g.rating, 'rv-stars-lg'));
+        cta.appendChild(ctaScore);
+        cta.appendChild(el('p', 'rv-cta-text', 'Rated ' + g.rating.toFixed(1) + ' from ' + g.count + ' Google reviews. Worked with us? We’d love to hear from you.'));
+        var ctaBtns = el('div', 'rv-cta-btns');
+        ctaBtns.appendChild(write); ctaBtns.appendChild(read);
+        cta.appendChild(ctaBtns);
+        grid.appendChild(cta);
+      } else {
+        actions.appendChild(read); actions.appendChild(write);
+      }
       shown = true;
     }
 
