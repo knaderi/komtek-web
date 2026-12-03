@@ -11,3 +11,7 @@ Thumbs.db
 
 # Private source docs and credentials (not for publishing)
 document/
+
+# Google reviews feed: API key (written at deploy time) and cache
+reviews-config.php
+cache/
